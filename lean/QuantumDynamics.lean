@@ -29,7 +29,10 @@ combinatorics. Spectral projection holds zero files in both
 libraries. The audit is in the expansion run workspace, file
 evidence/audit-v6.txt.
 
-Born and Fock stated the first adiabatic result in 1928.
+Born and Fock gave the first rigorous proof of the quantum
+adiabatic theorem, for the point-spectrum case, in 1928.
+The adiabatic hypothesis predates that proof: Ehrenfest
+stated it in work from 1911 to 1916.
 Kato gave the modern adiabatic theorem in 1950. Jansen,
 Ruskai, and Seiler gave a modern form of the leakage bound
 in 2007. The bench task for this class is
@@ -38,8 +41,9 @@ transport, the resolvent, and an explicit leakage bound.
 
 ## What this file does
 
-The proved layer is the recorded finite class for adiabatic
-evolution. A step system is a record: a type of states, a
+The proved layer is a recorded step class with a finite
+step count over an arbitrary state type. A step system is
+a record: a type of states, a
 distance function with the value 0 on equal states and the
 triangle inequality as record facts, one evolution step
 function, and a per-step move bound. The record form was
@@ -74,8 +78,14 @@ noncomputable def adiabaticParameter (M g T : ℝ) : ℝ :=
   M / (g ^ 2 * T)
 
 /-- The recorded leakage bound form: the square of the
-adiabatic parameter. Jansen, Ruskai, and Seiler (2007) give
-the modern leakage bound in this shape. -/
+adiabatic parameter. This recorded form keeps one scalar
+parameter and one term of the shape in Jansen, Ruskai, and
+Seiler (2007). The full Jansen, Ruskai, and Seiler bound
+has boundary terms and integral terms in path norms of the
+Hamiltonian and its derivatives, and higher powers of the
+gap. Those terms are folded into the single scalar `M`
+here. The recorded form is a schematic form in that shape,
+not the full bound. -/
 noncomputable def leakageBound (M g T : ℝ) : ℝ :=
   (adiabaticParameter M g T) ^ 2
 
@@ -103,21 +113,25 @@ def StepSystem.evolve {State : Type} (S : StepSystem State) :
   | 0, x => x
   | (n + 1), x => S.step (S.evolve n x)
 
-/-- A recorded schema form of the adiabatic theorem, the
-bench task lean-adiabatic-theorem class, over named
-parameters. The parameters are a state type, a distance
-function, the evolved state after total time `T`, the
-instantaneous eigenstate the system starts in, and the
-recorded numbers `M`, `g`, and `T`. The schema says the
-distance from the evolved state to the instantaneous
-eigenstate is at most the adiabatic parameter. The
+/-- A recorded schema form in the shape of the modern
+quantitative adiabatic bound family, the bench task
+lean-adiabatic-theorem class, over named parameters. The
+parameters are a state type, a distance function, two
+states `evolved` and `instantaneous`, and the recorded
+numbers `M`, `g`, and `T`. The two states are independent
+parameters. The Prop records no link between them, no
+evolution, and no link to the total time `T` beyond the
+bound. The schema says the distance from `evolved` to
+`instantaneous` is at most the adiabatic parameter. This
+schema is not the statement of the Born and Fock theorem,
+of the Kato theorem, or of the Jansen, Ruskai, and Seiler
+bound. The field-level theorems of Born and Fock (1928)
+and Kato (1950) are the G1 and G2 gaps in GAP.md. The full
+Jansen, Ruskai, and Seiler (2007) bound is the G3 gap. The
 field-level content, namely a gapped Hamiltonian path, its
 spectral projections, Kato transport, and continuous time
 evolution, is not in the parameters. That content is the
-GAP step. This file does not prove this statement. Source:
-Born and Fock (1928); Kato, On the adiabatic theorem of
-quantum mechanics, Journal of the Physical Society of
-Japan 5 (1950). -/
+GAP step. This file does not prove this statement. -/
 def AdiabaticTheoremStatement (State : Type)
     (dist : State → State → ℝ) (evolved : State)
     (instantaneous : State) (M g T : ℝ) : Prop :=

@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 
-Quantum dynamics in Lean, the adiabatic layer only. Physlib holds a start in quantum dynamics: the hydrogen atom. This library does not rebuild that start. It builds the layer Physlib does not hold: the adiabatic theorem class, the bench task lean-adiabatic-theorem. It defines the recorded finite step class for adiabatic evolution and the adiabatic parameter M / (g^2 * T), and it proves the first theorems of that class: the step drift bound by induction, norm preservation for one concrete orthogonal matrix step, and the gap and time-scale algebra of the parameter. It states the adiabatic theorem itself and the spectral projection layer as recorded schema forms with named parameters, labelled as such. Born and Fock stated the first adiabatic result in 1928. Kato gave the modern theorem in 1950. Lean checks every theorem.
+Quantum dynamics in Lean, the adiabatic layer only. Physlib holds a start in quantum dynamics: the hydrogen atom. This library does not rebuild that start. It builds the layer Physlib does not hold: the adiabatic theorem class, the bench task lean-adiabatic-theorem. It defines a recorded step class with a finite step count over an arbitrary state type, for adiabatic evolution, and the adiabatic parameter M / (g^2 * T), and it proves the first theorems of that class: the step drift bound by induction, norm preservation for one concrete orthogonal matrix step, and the gap and time-scale algebra of the parameter. It states the adiabatic theorem itself and the spectral projection layer as recorded schema forms with named parameters, labelled as such. Born and Fock gave the first rigorous proof of the quantum adiabatic theorem, for the point-spectrum case, in 1928. The adiabatic hypothesis predates that proof: Ehrenfest stated it in work from 1911 to 1916. Kato gave the modern theorem in 1950. Lean checks every theorem.
 
 ## Part of Physics in Lean
 
@@ -17,7 +17,7 @@ This project is part of [Physics in Lean](https://github.com/richardsondx/physic
 | --- |
 | Mathlib gives the base: manifolds, analysis, and algebra. This project builds on that base. |
 | **THIS PROJECT** |
-| A Tier 1 pilot. It builds on Mathlib v4.36.0. It proves its theorems in the recorded finite step class, and it states the adiabatic theorem class as a recorded schema form. |
+| A Tier 1 pilot. It builds on Mathlib v4.36.0. It proves its theorems in the recorded step class, and it states the adiabatic theorem class as a recorded schema form. |
 | **ADJACENT** · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → |
 | Physlib is the community physics library in Lean. CSLib is the community computer science library in Lean. This project is separate from both. Physlib holds a start in quantum dynamics: QuantumMechanics/Hydrogen/Basic.lean and QuantumMechanics/Hydrogen/Rydberg.lean exist. Basic.lean introduces the d-dimensional hydrogen atom with 1/r potential and a regularized Hamiltonian, and its own TODO lines state that the point spectrum and the continuous spectrum are not yet proved there. Rydberg.lean defines the Rydberg energy, the Bohr levels, and the Lyman, Balmer, and Paschen series, and derives the Rydberg formula by algebra alone, and its header states that the claim that these values are the point spectrum of the hydrogen Hamiltonian is not proved there. For the adiabatic layer, Physlib holds one adiabatic file only, Thermodynamics/IdealGas/Basic.lean, and that file is ideal gas thermodynamics: it holds the adiabatic relation between two states of an ideal gas, and no quantum adiabatic theorem. This project builds only the adiabatic layer. It does not rebuild the hydrogen start. |
 
@@ -48,7 +48,7 @@ Lean exits 0, no sorry, no admit.
 
 ## What this project covers
 
-- The recorded finite step class for adiabatic evolution: states, a distance function, one evolution step, and a per-step move bound, as one record.
+- A recorded step class with a finite step count over an arbitrary state type, for adiabatic evolution: states, a distance function, one evolution step, and a per-step move bound, as one record.
 - The step drift bound, by induction.
 - Norm preservation for one concrete orthogonal matrix step, in the 2 by 2 real form.
 - The adiabatic parameter M / (g^2 * T), with its sign, its fall as time grows, and its fall as the gap grows.
@@ -80,12 +80,12 @@ Every file must pass with exit 0. Every file must have no sorry. Every file may 
 
 - Every item needs Lean exit 0, no sorry, and only three axioms: propext, Classical.choice, and Quot.sound.
 - A definition with no theorem is a definition. We label a theorem about algebra as algebra.
-- We claim no proof unless Lean checks it. Each gap file lists every hypothesis with no Lean proof. For each one, it names the paper and theorem that prove it in mathematics. If no paper proves it, the file says `open`.
+- We claim no proof unless Lean checks it. Each gap file lists every hypothesis with no Lean proof. For each one, it names a paper and the result it covers, or marks the layer open in Lean when no Lean proof exists for that layer.
 - AI tools draft the Lean code. Lean checks every claim. An independent judge pass checks each claim against the files. A human approves each push.
 
 ## Prior work
 
-Physlib holds a start in quantum dynamics, and this project does not rebuild it. QuantumMechanics/Hydrogen/Basic.lean exists: it introduces the d-dimensional hydrogen atom with 1/r potential, a HydrogenAtom structure, and a regularized Hamiltonian, and its TODO lines state that the point spectrum, the bound state eigenvalues, and the continuous spectrum [0, infinity) are not yet proved there. QuantumMechanics/Hydrogen/Rydberg.lean exists: it defines the Rydberg energy and the Bohr levels and derives the Rydberg formula and the Lyman, Balmer, and Paschen series by algebra alone, and its header states that the claim that these values are the point spectrum of the hydrogen Hamiltonian is not proved there. QuantumMechanics/Hydrogen/LaplaceRungeLenzVector.lean exists in the same folder. Physlib holds general resolvent definitions in QuantumMechanics/Operators/SpectralTheory/. For the adiabatic layer itself, Physlib holds one mention in substance and no theorem: the single adiabatic file is ideal gas thermodynamics, Kato holds zero files, and spectral projection holds zero files in both libraries. This project is the first Lean library in either collection that builds the recorded adiabatic class and states the adiabatic theorem class. The audit is in the expansion run workspace, file evidence/audit-v6.txt.
+Physlib holds a start in quantum dynamics, and this project does not rebuild it. QuantumMechanics/Hydrogen/Basic.lean exists: it introduces the d-dimensional hydrogen atom with 1/r potential, a HydrogenAtom structure, and a regularized Hamiltonian, and its TODO lines state that the point spectrum, the bound state eigenvalues, and the continuous spectrum [0, infinity) are not yet proved there. QuantumMechanics/Hydrogen/Rydberg.lean exists: it defines the Rydberg energy and the Bohr levels and derives the Rydberg formula and the Lyman, Balmer, and Paschen series by algebra alone, and its header states that the claim that these values are the point spectrum of the hydrogen Hamiltonian is not proved there. QuantumMechanics/Hydrogen/LaplaceRungeLenzVector.lean exists in the same folder. Physlib holds general resolvent definitions in QuantumMechanics/Operators/SpectralTheory/. For the adiabatic layer itself, Physlib holds one keyword file, zero in substance, and no theorem: the single adiabatic file is ideal gas thermodynamics, Kato holds zero files, and spectral projection holds zero files in both libraries. This project is the first library in this program that builds the recorded adiabatic class and states the adiabatic theorem class. No counterpart was found in Physlib or Mathlib in the audit. The audit is in the expansion run workspace, file evidence/audit-v6.txt.
 
 ## Citing the project
 
