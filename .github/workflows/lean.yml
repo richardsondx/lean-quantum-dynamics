@@ -1,0 +1,35 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Install Lean
+        uses: leanprover/lean-action@v1
+
+      - name: Build
+        run: |
+          set -o pipefail
+          lake build QuantumDynamics 2>&1 | tee build.log
+
+      - name: Check for sorry
+        run: |
+          if grep -rn "sorry\|admit" lean/; then
+            echo "sorry found, failing"
+            exit 1
+          fi
+          echo "no sorry"
+
+      - name: Lint (report only)
+        run: |
+          count=$(grep -c "warning:" build.log || echo 0)
+          echo "Lean warnings: $count"
